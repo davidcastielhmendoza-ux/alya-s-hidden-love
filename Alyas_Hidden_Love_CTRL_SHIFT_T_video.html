@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alya's Hidden Love</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050509;color:white;font-family:Georgia,serif}
+button{cursor:pointer;font-family:inherit}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+#intro{align-items:center;justify-content:center;text-align:center;flex-direction:column;
+background:radial-gradient(ellipse at center,#342433,#09070c 65%,#000);
+padding:25px}
+.logo{font-size:clamp(38px,8vw,76px);letter-spacing:5px;
+color:#f4dce9;text-shadow:0 0 30px #d78bb5;line-height:1.2}
+.subtitle{letter-spacing:5px;color:#c6a9ba;font-size:11px;margin-top:20px}
+.menu{display:grid;gap:12px;width:min(330px,90%);margin-top:55px}
+.btn{background:#201923;color:white;border:1px solid #a47791;padding:15px;
+font-size:15px;transition:.2s}
+.btn:hover{background:#67445d}
+.foot{font-size:11px;color:#a99aaa;margin-top:35px}
+#story{flex-direction:column;background:#08070b;position:relative;min-height:100vh}
+.topbar{height:45px;flex:0 0 45px;padding:13px 20px;color:#d9a9c5;font-size:12px;
+letter-spacing:2px;background:#100d13;z-index:6}
+.location{height:calc(100vh - 45px);min-height:420px;flex:1;position:relative;overflow:hidden;
+display:flex;align-items:center;justify-content:center;
+background:linear-gradient(#35303e,#17131e 65%,#09080c);background-size:cover;background-position:center;background-repeat:no-repeat}
+.location::after{content:"";position:absolute;inset:0;
+background:linear-gradient(transparent 60%,#08070b)}
+.location{
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.bg-classroom{
+  background-image:url("https://anibg.com/i/s/bg-001/day-1920.jpg");
+}
+.bg-hallway{
+  background-image:url("https://anibg.com/i/s/bg-080/day-1920.jpg");
+}
+.bg-library{
+  background-image:url("https://anibg.com/i/s/bg-082/day-1920.jpg");
+}
+.bg-cafeteria{
+  background-image:url("https://anibg.com/i/s/bg-038/day-1920.jpg");
+}
+.bg-yard{
+  background-image:url("https://anibg.com/i/s/bg-087/sunset-1920.jpg");
+}
+.bg-restaurant{
+  background-image:url("https://anibg.com/i/s/bg-328/night-1920.jpg");
+}
+.bg-void{
+  background:#000;
+  background-image:none;
+}
+#building{display:none !important}
+.building{position:absolute;bottom:0;width:100%;height:65%;
+display:flex;justify-content:space-evenly;align-items:flex-end}
+.window{height:65%;width:17%;background:#a8a0b0;
+border:7px solid #292431;opacity:.55}
+.portrait{position:absolute;z-index:3;left:50%;bottom:0;transform:translateX(-50%);
+width:min(58vw,560px);height:94%;display:flex;align-items:flex-end;
+justify-content:center;overflow:visible;background:transparent;box-shadow:none;pointer-events:none}
+#alyaSprite{display:none;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center bottom;
+filter:drop-shadow(0 8px 18px #0005)}
+.portrait span{display:none}
+.name{display:none}
+.dialogue{position:absolute;z-index:5;left:3%;right:3%;bottom:22px;min-height:170px;
+background:rgba(16,13,20,.88);border:1px solid #bd82a8;border-radius:15px;
+padding:18px 22px 14px;display:flex;flex-direction:column;backdrop-filter:blur(5px)}
+.speaker{font-size:20px;color:#e8aaca;margin-bottom:14px}
+.dialogueText{font-size:17px;line-height:1.8;color:#eee4ec;min-height:100px}
+.choices{display:grid;gap:10px;margin-top:15px}
+.choice{padding:13px;background:#211924;color:white;
+border:1px solid #a47791;text-align:left}
+.choice:hover{background:#68465d}
+.next{margin-top:auto;padding:15px;background:#68465d;
+color:white;border:1px solid #c38cac;width:100%}
+.chapter{font-size:10px;color:#a99aaa;letter-spacing:2px;margin-top:13px}
+#settings,#credits{align-items:center;justify-content:center;text-align:center;
+flex-direction:column;padding:25px;background:#09070c}
+.panel{width:min(400px,100%);padding:30px;background:#17121c;
+border:1px solid #77556d}
+.panel button{width:100%;margin-top:20px}
+select{padding:12px;background:#211924;color:white;border:1px solid #a47791}
+#endTitle{font-size:35px;color:#efc6dc;margin-bottom:20px}
+@media(min-width:750px){
+#story{justify-content:flex-start;align-items:stretch}
+.topbar{width:100%}
+.location{width:100%;height:calc(100vh - 45px)}
+.dialogue{left:8%;right:8%;bottom:28px;min-height:175px}
+#alyaSprite{max-width:none}
+}
+@media(max-width:600px){
+.location{height:calc(100vh - 45px);min-height:520px}
+.portrait{width:100%;height:82%;}
+#alyaSprite{object-fit:contain;object-position:center bottom}
+.dialogue{left:3%;right:3%;bottom:14px;min-height:190px;padding:15px}
+.dialogueText{font-size:15px;min-height:72px}
+}
+
+/* CTRL+T secret video overlay */
+#secretVideoOverlay{
+  display:none;position:fixed;inset:0;z-index:9999;
+  align-items:center;justify-content:center;padding:20px;
+  background:rgba(0,0,0,.88);
+}
+#secretVideoOverlay.open{display:flex}
+.secret-video-box{
+  position:relative;width:min(900px,100%);
+  background:#100d13;border:1px solid #a47791;
+  padding:14px;box-shadow:0 0 35px rgba(215,139,181,.22);
+}
+.secret-video-frame{
+  width:100%;aspect-ratio:16/9;background:#000;
+}
+.secret-video-frame iframe{width:100%;height:100%;border:0}
+#closeSecretVideo{
+  display:block;margin:0 0 12px auto;padding:9px 16px;
+  color:white;background:#67445d;border:1px solid #d7a7c2;
+  font:inherit;cursor:pointer;
+}
+
+</style>
+</head>
+<body>
+
+<section id="intro" class="screen active">
+  <div class="logo">ALYA'S<br>HIDDEN LOVE</div>
+  <div class="subtitle">AN ANIME VISUAL NOVEL</div>
+  <div class="menu">
+    <button class="btn" onclick="newGame()">START GAME</button>
+    <button class="btn" onclick="show('settings')">SETTINGS</button>
+    <button class="btn" onclick="show('credits')">CREDITS</button>
+  </div>
+  <div class="foot">A STORY OF LOVE, SECRETS AND JEALOUSY</div>
+</section>
+
+<section id="story" class="screen">
+  <div class="topbar" id="chapter">CHAPTER 1</div>
+  <div class="location bg-classroom" id="location">
+    <div class="building" id="building">
+      <div class="window"></div><div class="window"></div>
+      <div class="window"></div>
+    </div>
+    <div class="portrait" id="portrait">
+      <img id="alyaSprite" alt="Alya Mikhailovna Kujou"
+        src="https://images.fanart.tv/fanart/alya-sometimes-hides-her-feelings-in-russian-665b1f02df8dd.png"
+        onerror="this.onerror=null;this.src='https://img1.ak.crunchyroll.com/i/spire2/2352db0f8cc15f698b3ca09679e8ed331679049185_main.jpg'">
+      <span id="face">A</span>
+      <div class="name" id="portraitName">ALYA</div>
+    </div>
+  </div>
+  <div class="dialogue">
+    <div class="speaker" id="speaker">Narrator</div>
+    <div class="dialogueText" id="text"></div>
+    <div class="choices" id="choices"></div>
+    <button class="next" id="next" onclick="advance()">NEXT ▶</button>
+    <div class="chapter" id="locationName">CLASSROOM</div>
+  </div>
+</section>
+
+<section id="settings" class="screen">
+  <div class="panel">
+    <h2>SETTINGS</h2>
+    <p>Dialogue speed</p>
+    <select id="speed">
+      <option value="normal">Normal</option>
+      <option value="fast">Fast</option>
+    </select>
+    <p>Music</p>
+    <button class="btn" onclick="toggleMusic()">Toggle Music</button>
+    <button class="btn" onclick="show('intro')">BACK</button>
+  </div>
+</section>
+
+<section id="credits" class="screen">
+  <div class="panel">
+    <h2>ALYA'S HIDDEN LOVE</h2>
+    <p style="margin-top:20px">2D Anime Visual Novel</p>
+    <p class="foot">An original visual novel project.</p>
+    <button class="btn" onclick="show('intro')">BACK</button>
+  </div>
+</section>
+
+<section id="ending" class="screen" style="align-items:center;justify-content:center;
+flex-direction:column;text-align:center;padding:25px;background:#050509">
+  <h1 id="endTitle">THE END</h1>
+  <p id="endText" style="line-height:2;max-width:550px"></p>
+  <button class="btn" style="margin-top:30px;width:250px" onclick="show('intro')">MAIN MENU</button>
+  <button class="btn" style="margin-top:12px;width:250px" onclick="newGame()">RESTART</button>
+</section>
+
+
+<div id="secretVideoOverlay" aria-hidden="true">
+  <div class="secret-video-box" role="dialog" aria-modal="true" aria-label="Secret video">
+    <button id="closeSecretVideo" type="button" onclick="closeSecretVideo()">CLOSE ✕</button>
+    <div class="secret-video-frame">
+      <iframe id="secretVideoFrame"
+        src=""
+        title="Secret video"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<div id="musicPlayer" style="display:none"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let current = "";
+let flags = {jealousy:false,secret:false,confession:false};
+let musicOn = false;
+let musicPlayer = null;
+let musicReady = false;
+let musicRequested = false;
+
+// YouTube music player
+function onYouTubeIframeAPIReady(){
+  musicPlayer = new YT.Player("musicPlayer", {
+    videoId: "uKxyLmbOc0Q",
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      loop: 1,
+      playlist: "uKxyLmbOc0Q",
+      playsinline: 1
+    },
+    events: {
+      onReady: function(){
+        musicReady = true;
+        if(musicRequested && musicOn){
+          musicPlayer.playVideo();
+        }
+      }
+    }
+  });
+}
+
+function startMusic(){
+  musicOn = true;
+  musicRequested = true;
+
+  if(musicReady && musicPlayer){
+    musicPlayer.playVideo();
+  }
+}
+
+
+// CTRL+T opens the closable secret video
+function openSecretVideo(){
+  const overlay = $("secretVideoOverlay");
+  const frame = $("secretVideoFrame");
+  frame.src = "https://www.youtube-nocookie.com/embed/tOzOD-82mW0?autoplay=1&rel=0";
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
+}
+
+function closeSecretVideo(){
+  const overlay = $("secretVideoOverlay");
+  const frame = $("secretVideoFrame");
+  overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
+  frame.src = ""; // Stops the video when the window is closed
+}
+
+document.addEventListener("keydown", function(event){
+  if(event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "t"){
+    event.preventDefault();
+    openSecretVideo();
+  }
+  if(event.key === "Escape" && $("secretVideoOverlay").classList.contains("open")){
+    closeSecretVideo();
+  }
+});
+
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+
+function toggleMusic(){
+  if(musicOn){
+    musicOn = false;
+    musicRequested = false;
+
+    if(musicReady && musicPlayer){
+      musicPlayer.pauseVideo();
+    }
+  }else{
+    startMusic();
+  }
+}
+
+function newGame(){
+  flags={jealousy:false,secret:false,confession:false};
+  startMusic();
+  show("story");
+  go("opening");
+}
+
+function go(id){
+  current=id;
+  const s=story[id];
+  if(!s)return;
+
+  $("chapter").textContent=s.chapter || "ALYA'S HIDDEN LOVE";
+  $("speaker").textContent=s.speaker;
+  $("text").textContent=s.text;
+  $("locationName").textContent=s.location || "UNKNOWN";
+  $("location").className="location "+(s.background||"bg-classroom");
+  const showPortrait=s.portrait!==false && s.speaker==="Alya";
+  $("portrait").style.display=showPortrait?"flex":"none";
+  $("alyaSprite").style.display=showPortrait?"block":"none";
+  $("portraitName").textContent=s.speaker==="Alya"?"ALYA":s.speaker;
+  $("face").textContent=s.speaker==="Alya"?"A":s.speaker==="Narrator"?"":"?";
+  $("building").style.display=s.background==="bg-void"?"none":"flex";
+
+  const choices=$("choices");
+  choices.innerHTML="";
+  $("next").style.display="block";
+
+  if(s.choices){
+    $("next").style.display="none";
+    s.choices.forEach(c=>{
+      const b=document.createElement("button");
+      b.className="choice";
+      b.textContent=c.label;
+      b.onclick=()=>{
+        if(c.flag)flags[c.flag]=true;
+        go(c.to);
+      };
+      choices.appendChild(b);
+    });
+  }
+
+  $("next").textContent=s.end?"RETURN TO MENU":"NEXT ▶";
+}
+
+function advance(){
+  const s=story[current];
+  if(!s)return;
+  if(s.end){show("intro");return}
+  if(typeof s.next==="function")go(s.next());
+  else if(s.next)go(s.next);
+}
+
+// Story and branching routes
+const story={
+
+opening:{
+ chapter:"PROLOGUE — A NEW BEGINNING",
+ speaker:"Narrator",
+ location:"KOREAN HIGH SCHOOL",
+ background:"bg-classroom",
+ portrait:false,
+ text:"A new school year begins. You are a new male student at a Korean high school. You enter your classroom, hoping to have a normal first day.",
+ next:"meeting"
+},
+
+meeting:{
+ chapter:"PROLOGUE — A NEW BEGINNING",
+ speaker:"Narrator",
+ location:"CLASSROOM",
+ background:"bg-classroom",
+ portrait:false,
+ text:"You take your seat. A girl with silver hair approaches your desk. Her name is Alya Mikhailovna Kujou.",
+ next:"alya1"
+},
+
+alya1:{
+ chapter:"PROLOGUE — A NEW BEGINNING",
+ speaker:"Alya",
+ location:"CLASSROOM",
+ background:"bg-classroom",
+ text:"I'm Alya. Nice to meet you!",
+ next:"alya2"
+},
+
+alya2:{
+ chapter:"PROLOGUE — A NEW BEGINNING",
+ speaker:"Narrator",
+ location:"CLASSROOM",
+ background:"bg-classroom",
+ portrait:false,
+ text:"Alya looks at you with a small smile. You notice that she seems interested in getting to know you.",
+ next:"reply"
+},
+
+reply:{
+ chapter:"PROLOGUE — A NEW BEGINNING",
+ speaker:"You",
+ location:"CLASSROOM",
+ background:"bg-classroom",
+ text:"How will you respond?",
+ choices:[
+  {label:"Nice to meet you too, Alya!",to:"nice"},
+  {label:"It's a pleasure to meet you.",to:"polite"}
+ ]
+},
+
+nice:{
+ chapter:"PROLOGUE",
+ speaker:"Alya",
+ location:"CLASSROOM",
+ background:"bg-classroom",
+ text:"Hehe. I hope we can become good friends!",
+ next:"day"
+},
+
+polite:{
+ chapter:"PROLOGUE",
+ speaker:"Alya",
+ location:"CLASSROOM",
+ background:"bg-classroom",
+ text:"You're quite polite. I hope we get along.",
+ next:"day"
+},
+
+day:{
+ chapter:"CHAPTER 1 — THE FIRST DAY",
+ speaker:"Narrator",
+ location:"HALLWAY",
+ background:"bg-hallway",
+ portrait:false,
+ text:"The school bell rings. Students begin leaving the classroom. Alya walks beside you.",
+ next:"hall"
+},
+
+hall:{
+ chapter:"CHAPTER 1 — THE FIRST DAY",
+ speaker:"Alya",
+ location:"HALLWAY",
+ background:"bg-hallway",
+ text:"Do you want to explore the school together?",
+ next:"explore"
+},
+
+explore:{
+ chapter:"CHAPTER 1 — THE FIRST DAY",
+ speaker:"You",
+ location:"HALLWAY",
+ background:"bg-hallway",
+ text:"Where should we go?",
+ choices:[
+  {label:"Cafeteria",to:"cafe"},
+  {label:"Library",to:"library"},
+  {label:"School Yard",to:"yard"}
+ ]
+},
+
+cafe:{
+ chapter:"CHAPTER 1 — SCHOOL LIFE",
+ speaker:"Alya",
+ location:"CAFETERIA",
+ background:"bg-cafeteria",
+ text:"The cafeteria is always busy during lunchtime. I usually come here with my friends.",
+ next:"cafe2"
+},
+
+cafe2:{
+ chapter:"CHAPTER 1 — SCHOOL LIFE",
+ speaker:"Alya",
+ location:"CAFETERIA",
+ background:"bg-cafeteria",
+ text:"Would you like to sit with me?",
+ next:"memory"
+},
+
+library:{
+ chapter:"CHAPTER 1 — THE SECRET",
+ speaker:"Alya",
+ location:"LIBRARY",
+ background:"bg-library",
+ text:"I like the library. It's peaceful here.",
+ next:"note"
+},
+
+note:{
+ chapter:"CHAPTER 1 — THE SECRET",
+ speaker:"Narrator",
+ location:"LIBRARY",
+ background:"bg-library",
+ portrait:false,
+ text:"You notice a small folded paper between two books. It has Alya's name written on it.",
+ next:"noteChoice"
+},
+
+noteChoice:{
+ chapter:"CHAPTER 1 — THE SECRET",
+ speaker:"You",
+ location:"LIBRARY",
+ background:"bg-library",
+ text:"What should you do?",
+ choices:[
+  {label:"Show Alya the note",to:"showNote",flag:"secret"},
+  {label:"Leave it where it is",to:"leaveNote"}
+ ]
+},
+
+showNote:{
+ chapter:"CHAPTER 1 — THE SECRET",
+ speaker:"Alya",
+ location:"LIBRARY",
+ background:"bg-library",
+ text:"W-Where did you find that? That's... something personal.",
+ next:"memory"
+},
+
+leaveNote:{
+ chapter:"CHAPTER 1 — THE SECRET",
+ speaker:"Alya",
+ location:"LIBRARY",
+ background:"bg-library",
+ text:"Let's go. We should return to class soon.",
+ next:"memory"
+},
+
+yard:{
+ chapter:"CHAPTER 1 — SCHOOL LIFE",
+ speaker:"Alya",
+ location:"SCHOOL YARD",
+ background:"bg-yard",
+ text:"The school yard is beautiful today. I like coming here when I need some fresh air.",
+ next:"memory"
+},
+
+memory:{
+ chapter:"CHAPTER 1 — A LITTLE CLOSER",
+ speaker:"Alya",
+ location:"SCHOOL HALLWAY",
+ background:"bg-hallway",
+ text:"You know... I'm glad I met you today.",
+ next:"jealousy"
+},
+
+jealousy:{
+ chapter:"CHAPTER 2 — JEALOUSY",
+ speaker:"Narrator",
+ location:"HALLWAY",
+ background:"bg-hallway",
+ portrait:false,
+ text:"The next day, you notice Alya talking to another student. When she sees you, her expression changes.",
+ next:"jealousy2"
+},
+
+jealousy2:{
+ chapter:"CHAPTER 2 — JEALOUSY",
+ speaker:"Alya",
+ location:"HALLWAY",
+ background:"bg-hallway",
+ text:"Oh, you're here. I was just talking to someone.",
+ next:"jealousyChoice"
+},
+
+jealousyChoice:{
+ chapter:"CHAPTER 2 — JEALOUSY",
+ speaker:"You",
+ location:"HALLWAY",
+ background:"bg-hallway",
+ text:"What do you say?",
+ choices:[
+  {label:"Are you okay, Alya?",to:"care"},
+  {label:"You seem different today.",to:"different",flag:"jealousy"}
+ ]
+},
+
+care:{
+ chapter:"CHAPTER 2",
+ speaker:"Alya",
+ location:"HALLWAY",
+ background:"bg-hallway",
+ text:"I'm fine! Don't worry about me.",
+ next:"feelings"
+},
+
+different:{
+ chapter:"CHAPTER 2",
+ speaker:"Alya",
+ location:"HALLWAY",
+ background:"bg-hallway",
+ text:"What do you mean? ...Never mind.",
+ next:"feelings"
+},
+
+feelings:{
+ chapter:"CHAPTER 3 — THE CONFESSION",
+ speaker:"Narrator",
+ location:"SCHOOL YARD",
+ background:"bg-yard",
+ portrait:false,
+ text:"Days pass. You and Alya grow closer. One afternoon, she asks you to meet her after school.",
+ next:"meeting2"
+},
+
+meeting2:{
+ chapter:"CHAPTER 3 — THE CONFESSION",
+ speaker:"Alya",
+ location:"SCHOOL YARD",
+ background:"bg-yard",
+ text:"There's something I've wanted to tell you for a long time.",
+ next:"confession"
+},
+
+confession:{
+ chapter:"CHAPTER 3 — THE CONFESSION",
+ speaker:"Alya",
+ location:"SCHOOL YARD",
+ background:"bg-yard",
+ text:"Я так счастлива! ...I really like you.",
+ next:"question"
+},
+
+question:{
+ chapter:"CHAPTER 3 — THE CONFESSION",
+ speaker:"Alya",
+ location:"SCHOOL YARD",
+ background:"bg-yard",
+ text:"Will you be my boyfriend?",
+ next:"answer"
+},
+
+answer:{
+ chapter:"CHAPTER 3 — THE CONFESSION",
+ speaker:"You",
+ location:"SCHOOL YARD",
+ background:"bg-yard",
+ text:"What is your answer?",
+ choices:[
+  {label:"YES. I like you too, Alya.",to:"yesEnding",flag:"confession"},
+  {label:"NO. I'm sorry, Alya.",to:"noEnding"}
+ ]
+},
+
+yesEnding:{
+ chapter:"CHAPTER 4 — A NEW BEGINNING",
+ speaker:"Alya",
+ location:"RESTAURANT",
+ background:"bg-restaurant",
+ text:"Really?! Я так счастлива! I'm so happy!",
+ next:"goodEnding"
+},
+
+goodEnding:{
+ chapter:"GOOD ENDING",
+ speaker:"Narrator",
+ location:"RESTAURANT",
+ background:"bg-restaurant",
+ portrait:false,
+ text:"You and Alya spend the evening together at a restaurant. As the night goes on, you realize that this is only the beginning of your story together. GOOD ENDING.",
+ end:true
+},
+
+noEnding:{
+ chapter:"BAD ENDING",
+ speaker:"Narrator",
+ location:"SCHOOL YARD",
+ background:"bg-void",
+ portrait:false,
+ text:"Alya becomes quiet. She looks away and walks off without another word. The feelings she kept hidden remain unanswered. BAD ENDING.",
+ end:true
+}
+
+};
+
+</script>
+</body>
+</html>
