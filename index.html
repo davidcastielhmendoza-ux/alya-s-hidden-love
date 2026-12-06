@@ -103,27 +103,26 @@ select{padding:12px;background:#211924;color:white;border:1px solid #a47791}
 .dialogueText{font-size:15px;min-height:72px}
 }
 
-/* CTRL+T secret video overlay */
-#secretVideoOverlay{
-  display:none;position:fixed;inset:0;z-index:9999;
-  align-items:center;justify-content:center;padding:20px;
-  background:rgba(0,0,0,.88);
-}
-#secretVideoOverlay.open{display:flex}
-.secret-video-box{
-  position:relative;width:min(900px,100%);
-  background:#100d13;border:1px solid #a47791;
-  padding:14px;box-shadow:0 0 35px rgba(215,139,181,.22);
-}
-.secret-video-frame{
-  width:100%;aspect-ratio:16/9;background:#000;
-}
-.secret-video-frame iframe{width:100%;height:100%;border:0}
-#closeSecretVideo{
-  display:block;margin:0 0 12px auto;padding:9px 16px;
-  color:white;background:#67445d;border:1px solid #d7a7c2;
-  font:inherit;cursor:pointer;
-}
+// CTRL + SHIFT + ALT + T opens the secret video
+window.addEventListener("keydown", function(event) {
+    if (
+        event.ctrlKey &&
+        event.shiftKey &&
+        event.altKey &&
+        event.code === "KeyT"
+    ) {
+        event.preventDefault();
+        event.stopPropagation();
+        openSecretVideo();
+    }
+
+    if (
+        event.key === "Escape" &&
+        $("secretVideoOverlay").classList.contains("open")
+    ) {
+        closeSecretVideo();
+    }
+}, true);
 
 </style>
 </head>
